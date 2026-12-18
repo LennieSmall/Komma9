@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Die verrückte Grammatik- und Komma-Challenge 🧠🍌</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #eef2ff 0%, #fff7ed 50%, #ecfdf5 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        /* Einblend-Animation */
+        .fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Wackel-Animation bei falschen Antworten */
+        .shake {
+            animation: shake 0.4s ease-in-out;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        /* Pop-Animation bei richtigen Antworten */
+        .pop {
+            animation: pop 0.35s ease-out;
+        }
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+        /* Interaktive Wort-Buttons */
+        .word-btn {
+            transition: all 0.15s ease;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .word-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+        .word-btn:active:not(:disabled) {
+            transform: translateY(0px) scale(0.96);
+        }
+        /* Konfetti */
+        .confetti-piece {
+            position: fixed;
+            width: 10px;
+            height: 14px;
+            top: -20px;
+            z-index: 9999;
+            pointer-events: none;
+            animation: confettiFall 2.8s linear forwards;
+        }
+        @keyframes confettiFall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            85% { opacity: 1; }
+            100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col items-center justify-start p-3 sm:p-6">
+
+    <!-- Hauptcontainer -->
+    <div id="app" class="w-full max-w-4xl mx-auto">
+
+        <!-- STARTBILDSCHIRM -->
+        <section id="start-screen" class="fade-in bg-white/95 backdrop-blur-md rounded-3xl shadow-xl border border-slate-100 p-5 sm:p-8 mt-2 sm:mt-4">
+            <div class="text-center mb-6">
+                <h1 class="text-2xl sm:text-4xl font-extrabold text-indigo-700 tracking-tight leading-tight">
+                    Willkommen zur verrückten Grammatik-Challenge! 🧠🍌
+                </h1>
+                <p class="mt-3 text-base sm:text-xl font-semibold text-slate-700">
+                    Auf welcher Schwierigkeitsstufe möchtest du deine Grammatik-Challenge beginnen?
+                </p>
+            </div>
+
+            <!-- Prominenter Diagnosetest-Button -->
+            <div class="mb-6">
+                <button id="btn-start-diagnostic" type="button" class="w-full bg-gradient-to-r from-indigo-600 via-purple-600 to-fuchsia-600 hover:from-indigo-700 hover:via-purple-700 hover:to-fuchsia-700 text-white rounded-2xl p-4 sm:p-5 shadow-lg shadow-indigo-200 transition transform hover:-translate-y-0.5 active:scale-[0.99] text-left flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                    <div class="flex items-start gap-3">
+                        <span class="text-3xl sm:text-4xl leading-none mt-0.5">🩺</span>
+                        <div>
+                            <div class="font-extrabold text-lg sm:text-xl">Diagnosetest (1 Satz auf Stufe 8)</div>
+                            <div class="text-indigo-100 text-xs sm:text-sm mt-0.5">
+                                Bearbeite einen kniffligen Satz. Danach zeigen wir dir genau, wo es noch hakt, und empfehlen dir deine ideale Einstiegsstufe!
+                            </div>
+                        </div>
+                    </div>
+                    <span class="bg-white/20 backdrop-blur-sm px-4 py-2 rounded-xl font-bold text-sm shrink-0 self-end sm:self-center">
+                        Test starten →
+                    </span>
+                </button>
+            </div>
+
+            <!-- 9 anklickbare Stufen-Buttons -->
+            <div id="level-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-3.5 mb-6">
+                <!-- Dynamisch per JS befüllt -->
+            </div>
+
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-center text-amber-900 text-sm sm:text-base font-medium">
+                💡 „Wenn du dir unsicher bist, beginne einfach auf Stufe 1. Du kannst jederzeit die Stufe wechseln!“
+            </div>
+        </section>
+
+        <!-- SPIELBILDSCHIRM -->
+        <section id="game-screen" class="hidden w-full space-y-4">
+
+            <!-- Statusleiste -->
+            <header class="bg-white/95 backdrop-blur-md rounded-2xl shadow-md border border-slate-100 p-3 sm:p-4 flex flex-col gap-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span id="hud-level-badge" class="inline-flex items-center gap-1.5 bg-indigo-100 text-indigo-800 font-bold px-3 py-1.5 rounded-xl text-sm sm:text-base">
+                            🐣 Stufe 1 – Grammatik-Lehrling
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="inline-flex items-center gap-1.5 bg-amber-100 text-amber-900 font-bold px-3 py-1.5 rounded-xl text-sm sm:text-base">
+                            ⭐ Punkte: <span id="hud-score">0</span>
+                        </div>
+                        <button id="btn-switch-level" type="button" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-3 py-1.5 rounded-xl text-sm sm:text-base transition active:scale-95">
+                            Stufe wechseln
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Fortschrittsbalken -->
+                <div class="w-full" id="hud-progress-container">
+                    <div class="flex justify-between text-xs sm:text-sm font-medium text-slate-600 mb-1">
+                        <span id="hud-streak-label">Fehlerfreie Durchgänge hintereinander: 0 / 2</span>
+                        <span id="hud-round-label">Runde 1</span>
+                    </div>
+                    <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
+                        <div id="hud-progress-bar" class="bg-gradient-to-r from-emerald-400 to-teal-500 h-3 rounded-full transition-all duration-500" style="width: 0%;"></div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Spezielle Übungsregel für Stufe 7, 8, 9 & Diagnosetest -->
+            <div id="infinitiv-rule-banner" class="hidden bg-purple-50 border border-purple-200 rounded-2xl p-3 sm:p-4 text-purple-900 text-sm sm:text-base fade-in">
+                <strong>🪄 Besondere Übungsregel für Infinitivgruppen:</strong> Auf dieser Stufe sollen <em>alle</em> obligatorischen Kommas <strong>und</strong> die nach den Rechtschreibregeln zulässigen fakultativen Abgrenzungskommas bei Infinitivgruppen gesetzt werden. In der Auflösung erklären wir dir immer den Unterschied!
+            </div>
+
+            <!-- Aufgaben-Karte -->
+            <main id="task-card" class="bg-white/95 backdrop-blur-md rounded-3xl shadow-xl border border-slate-100 p-5 sm:p-8 fade-in">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span id="step-indicator" class="text-xs sm:text-sm font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">
+                        Schritt 1
+                    </span>
+                    <span id="first-try-badge" class="text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">
+                        🎯 Erster Versuch zählt!
+                    </span>
+                </div>
+
+                <h2 id="question-title" class="text-lg sm:text-2xl font-bold text-slate-800 mb-4 leading-snug">
+                    Frage wird geladen...
+                </h2>
+
+                <!-- Satz-Anzeige -->
+                <div id="sentence-display" class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 sm:p-6 text-lg sm:text-2xl font-semibold text-slate-900 leading-relaxed mb-6 break-words text-center">
+                </div>
+
+                <!-- Interaktionsbereich -->
+                <div id="interaction-area" class="space-y-4">
+                </div>
+
+                <!-- Feedback-Box -->
+                <div id="feedback-box" class="hidden mt-6 rounded-2xl p-4 sm:p-5 text-sm sm:text-base font-medium border fade-in">
+                </div>
+
+                <!-- Weiter-Button -->
+                <div id="next-action-area" class="hidden mt-6 flex flex-wrap justify-center gap-3">
+                    <button id="btn-next" type="button" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-8 py-3.5 rounded-2xl shadow-lg shadow-indigo-200 text-base sm:text-lg transition active:scale-95">
+                        Nächste Aufgabe 🚀
+                    </button>
+                </div>
+            </main>
+        </section>
+
+        <!-- MODAL: ADAPTIVE EMPFEHLUNG -->
+        <div id="adaptive-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 sm:p-8 fade-in text-center">
+                <div class="text-4xl mb-3">💪</div>
+                <h3 class="text-xl sm:text-2xl font-extrabold text-slate-800 mb-2">
+                    Dieses Level ist ganz schön knifflig!
+                </h3>
+                <p id="adaptive-text" class="text-slate-600 text-sm sm:text-base mb-6 leading-relaxed">
+                </p>
+                <div id="adaptive-buttons" class="flex flex-col gap-2.5">
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL: STUFE WECHSELN -->
+        <div id="switch-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+            <div class="bg-white rounded-3xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-8 fade-in">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-xl sm:text-2xl font-extrabold text-indigo-700">
+                        Stufe wechseln 🎯
+                    </h3>
+                    <button id="btn-close-switch-modal" type="button" class="text-slate-400 hover:text-slate-700 font-bold text-3xl leading-none px-2">
+                        &times;
+                    </button>
+                </div>
+                <p class="text-slate-600 text-sm sm:text-base mb-5">
+                    Wähle eine beliebige Stufe aus oder starte den Diagnosetest. Deine bisherigen Punkte (<strong><span id="modal-score">0</span> ⭐</strong>) bleiben immer erhalten!
+                </p>
+                <div id="switch-level-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-4">
+                </div>
+                <button id="btn-modal-home" type="button" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-3 rounded-xl transition">
+                    Zurück zum Startbildschirm
+                </button>
+            </div>
+        </div>
+
+        <!-- MODAL: LEVEL UP -->
+        <div id="levelup-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 sm:p-8 fade-in text-center border-4 border-amber-300">
+                <div class="text-5xl mb-3">🎉</div>
+                <h3 class="text-2xl sm:text-3xl font-extrabold text-indigo-700 mb-2">
+                    LEVEL UP!
+                </h3>
+                <p id="levelup-text" class="text-slate-700 text-base sm:text-lg font-medium mb-6 leading-relaxed">
+                </p>
+                <button id="btn-continue-levelup" type="button" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-bold py-3.5 px-6 rounded-2xl shadow-lg text-lg transition active:scale-95">
+                    Weiter zur nächsten Stufe! 🚀
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        /* =========================================================================
+           1. KONFIGURATION DER 9 SCHWIERIGKEITSSTUFEN
+           ========================================================================= */
+        const LEVELS = [
+            { id: 1, emoji: '🐣', name: 'Grammatik-Lehrling', desc: 'Zwei Teilsätze ohne Prädikatsklammer', requiredStreak: 2, color: 'from-emerald-50 to-teal-50 border-emerald-200 hover:border-emerald-400 text-emerald-900' },
+            { id: 2, emoji: '🧗', name: 'Prädikatsklammer-Kletterer', desc: 'Zwei Teilsätze mit Prädikatsklammer', requiredStreak: 2, color: 'from-sky-50 to-blue-50 border-sky-200 hover:border-sky-400 text-sky-900' },
+            { id: 3, emoji: '🤹', name: 'Satzbau-Akrobat', desc: 'Drei Teilsätze und finite Verben', requiredStreak: 3, color: 'from-indigo-50 to-violet-50 border-indigo-200 hover:border-indigo-400 text-indigo-900' },
+            { id: 4, emoji: '🔎', name: 'Komma-Detektiv', desc: 'Kommasetzung bei zwei Teilsätzen', requiredStreak: 3, color: 'from-amber-50 to-yellow-50 border-amber-200 hover:border-amber-400 text-amber-900' },
+            { id: 5, emoji: '👑', name: 'Komma-König', desc: 'Kommasetzung bei drei oder vier Teilsätzen', requiredStreak: 3, color: 'from-orange-50 to-amber-50 border-orange-200 hover:border-orange-400 text-orange-900' },
+            { id: 6, emoji: '⚔️', name: 'Relativsatz-Ritter', desc: 'Relativsätze, Kommas und finite Verben', requiredStreak: 3, color: 'from-rose-50 to-pink-50 border-rose-200 hover:border-rose-400 text-rose-900' },
+            { id: 7, emoji: '🪄', name: 'Infinitiv-Zauberer', desc: 'Infinitivgruppen, Kommas und finite Verben', requiredStreak: 3, color: 'from-purple-50 to-fuchsia-50 border-purple-200 hover:border-purple-400 text-purple-900' },
+            { id: 8, emoji: '🐉', name: 'Grammatik-Endgegner', desc: 'Komplexe und verschachtelte Satzkonstruktionen', requiredStreak: 3, color: 'from-slate-800 to-indigo-950 border-slate-700 hover:border-indigo-400 text-white' },
+            { id: 9, emoji: '🔥', name: 'Grammatik-Legende', desc: 'Extrem lange, mehrfach verschachtelte Satzkonstruktionen', requiredStreak: Infinity, color: 'from-red-900 via-rose-900 to-amber-900 border-amber-500 hover:border-amber-300 text-white' }
+        ];
+
+        const PRAISE_MESSAGES = [
+            'Bananenstark! 🍌',
+            'Grammatik-Guru! 🧠',
+            'Volltreffer! 🎯',
+            'Sogar der Brokkoli ist beeindruckt! 🥦',
+            'Der Komma-König hat zugeschlagen! 👑',
+            'Pinguin-stark gelöst! 🐧',
+            'Einfach spitze! ✨'
+        ];
+
+        /* =========================================================================
+           2. NAMEN-POOL (ALLE 20 GEWÜNSCHTEN NAMEN)
+           ========================================================================= */
+        const NAMES = [
+            'Amina', 'Louis', 'Alice', 'Niccolò', 'Simon',
+            'Emma', 'Noam', 'Yve', 'Haoke', 'Hani',
+            'Schiba', 'Raicky', 'Zekai', 'Leopold', 'Ziqin',
+            'José', 'Elis Su', 'Sara', 'Mulan', 'Florian'
+        ];
+
+        function pick(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function pickDistinctNames(count) {
+            const shuffled = [...NAMES].sort(() => Math.random() - 0.5);
+            return shuffled.slice(0, count);
+        }
+
+        function tokenize(str) {
+            return str.trim().replace(/[.,!?]+$/g, '').split(/\s+/);
+        }
+
+        /* =========================================================================
+           3. ZUFALLSSATZ-GENERATOR FÜR STUFEN 1 BIS 9
+           ========================================================================= */
+        function generateLevel1() {
+            const [n1, n2] = pickDistinctNames(2);
+            const actions = [
+                { verb: 'kitzelt', rest: 'einen Pinguin' },
+                { verb: 'füttert', rest: 'eine Socke' },
+                { verb: 'umarmt', rest: 'einen Kaktus' },
+                { verb: 'küsst', rest: 'eine Gurke' },
+                { verb: 'trägt', rest: 'einen Kartoffelhut' },
+                { verb: 'telefoniert', rest: 'mit einer Banane' },
+                { verb: 'bewacht', rest: 'einen Kühlschrank' },
+                { verb: 'faltet', rest: 'eine Pizza' },
+                { verb: 'streichelt', rest: 'einen Brokkoli' },
+                { verb: 'malt', rest: 'einen lila Drachen' }
+            ];
+            const reactions = [
+                { verb: 'lacht', rest: '' },
+                { verb: 'jubelt', rest: '' },
+                { verb: 'staunt', rest: '' },
+                { verb: 'pfeift', rest: 'ein Lied' },
+                { verb: 'tanzt', rest: 'im Kreis' }
+            ];
+            const isSR = Math.random() < 0.5;
+            const a1 = pick(actions), a2 = pick(actions), r1 = pick(reactions);
+
+            if (isSR) {
+                const conj = pick(['und', 'aber', 'oder']);
+                const c1 = `${n1} ${a1.verb} ${a1.rest}`;
+                const c2 = `${conj} ${n2} ${a2.verb} ${a2.rest}`;
+                const sep = conj === 'aber' ? ', ' : ' ';
+                const w1 = tokenize(c1), w2 = tokenize(c2);
+                const v1 = n1.split(' ').length;
+                const v2 = 1 + n2.split(' ').length;
+                return {
+                    type: 'Satzreihe',
+                    fullSentence: `${c1}${sep}${c2}.`,
+                    words: [...w1, ...w2],
+                    requiredCommas: conj === 'aber' ? [w1.length - 1] : [],
+                    optionalCommas: conj !== 'aber' ? [w1.length - 1] : [],
+                    clauses: [
+                        { type: 'Hauptsatz', text: c1, words: w1, finiteVerbIndex: v1, explanation: `Im Hauptsatz steht das finite Verb „${w1[v1]}“ an zweiter Satzgliedposition.` },
+                        { type: 'Hauptsatz', text: c2, words: w2, finiteVerbIndex: v2, explanation: `Die Konjunktion „${conj}“ zählt nicht als Satzglied, deshalb steht „${w2[v2]}“ an Position 2.` }
+                    ],
+                    explanation: `Zwei gleichrangige Hauptsätze mit „${conj}“ bilden eine <strong>Satzreihe</strong>. ${conj === 'aber' ? 'Vor „aber“ steht immer ein Komma.' : `Zwischen Hauptsätzen mit „${conj}“ ist kein Komma nötig.`}`
+                };
+            } else {
+                const conj = pick(['weil', 'dass', 'obwohl']);
+                const c1 = r1.rest ? `${n1} ${r1.verb} ${r1.rest}` : `${n1} ${r1.verb}`;
+                const c2 = `${conj} ${n2} ${a1.rest} ${a1.verb}`;
+                const w1 = tokenize(c1), w2 = tokenize(c2);
+                const v1 = n1.split(' ').length;
+                const v2 = w2.length - 1;
+                return {
+                    type: 'Satzgefüge',
+                    fullSentence: `${c1}, ${c2}.`,
+                    words: [...w1, ...w2],
+                    requiredCommas: [w1.length - 1],
+                    optionalCommas: [],
+                    clauses: [
+                        { type: 'Hauptsatz', text: c1, words: w1, finiteVerbIndex: v1, explanation: `Im Hauptsatz steht das finite Verb „${w1[v1]}“ an zweiter Position.` },
+                        { type: 'Nebensatz', text: c2, words: w2, finiteVerbIndex: v2, explanation: `Im mit „${conj}“ eingeleiteten Nebensatz steht das finite Verb „${w2[v2]}“ am Ende.` }
+                    ],
+                    explanation: `Ein Hauptsatz und ein Nebensatz mit „${conj}“ bilden ein <strong>Satzgefüge</strong>. Sie werden durch ein Komma getrennt.`
+                };
+            }
+        }
+
+        function generateLevel2() {
+            const [n1, n2] = pickDistinctNames(2);
+            const hsTemplates = [
+                { aux: 'möchte', rest: 'mit einem Kühlschrank', end: 'tanzen' },
+                { aux: 'muss', rest: 'einen Brokkoli', end: 'bewachen' },
+                { aux: 'hat', rest: 'eine Pizza', end: 'gefaltet' },
+                { aux: 'möchte', rest: 'einen Elefanten', end: 'baden' },
+                { aux: 'hat', rest: 'die Badewanne mit Gummibärchen', end: 'gefüllt' },
+                { aux: 'will', rest: 'einen Drachen', end: 'füttern' },
+                { aux: 'wird', rest: 'eine Gurkensuppe', end: 'kochen' },
+                { aux: 'ruft', rest: 'sofort den Pinguin', end: 'an' }
+            ];
+            const nsTemplates = [
+                { rest: 'darauf', end: 'schlafen', aux: 'möchte' },
+                { rest: 'einen Pinguin', end: 'kitzeln', aux: 'will' },
+                { rest: 'das Futter', end: 'versteckt', aux: 'hat' },
+                { rest: 'die Bananen', end: 'vergessen', aux: 'hat' },
+                { rest: 'einen Kartoffelhut', end: 'basteln', aux: 'möchte' }
+            ];
+            const isSR = Math.random() < 0.5;
+            const h1 = pick(hsTemplates), h2 = pick(hsTemplates), ns = pick(nsTemplates);
+
+            if (isSR) {
+                const conj = pick(['aber', 'und', 'oder']);
+                const c1 = `${n1} ${h1.aux} ${h1.rest} ${h1.end}`;
+                const c2 = `${conj} ${n2} ${h2.aux} ${h2.rest} ${h2.end}`;
+                const sep = conj === 'aber' ? ', ' : ' ';
+                const w1 = tokenize(c1), w2 = tokenize(c2);
+                const v1 = n1.split(' ').length;
+                const v2 = 1 + n2.split(' ').length;
+                return {
+                    type: 'Satzreihe',
+                    fullSentence: `${c1}${sep}${c2}.`,
+                    words: [...w1, ...w2],
+                    requiredCommas: conj === 'aber' ? [w1.length - 1] : [],
+                    optionalCommas: conj !== 'aber' ? [w1.length - 1] : [],
+                    clauses: [
+                        { type: 'Hauptsatz', text: c1, words: w1, finiteVerbIndex: v1, explanation: `Prädikatsklammer: „${w1[v1]}“ ist gebeugt (finit), „${h1.end}“ schließt die Klammer.` },
+                        { type: 'Hauptsatz', text: c2, words: w2, finiteVerbIndex: v2, explanation: `Prädikatsklammer: „${w2[v2]}“ ist finit, „${h2.end}“ steht am Ende.` }
+                    ],
+                    explanation: `Zwei Hauptsätze mit Prädikatsklammern bilden eine <strong>Satzreihe</strong>.`
+                };
+            } else {
+                const frontSub = Math.random() < 0.45;
+                if (frontSub) {
+                    const c1 = `Obwohl ${n1} ${ns.rest} ${ns.end} ${ns.aux}`;
+                    const c2 = `${h1.aux} ${n2} ${h1.rest} ${h1.end}`;
+                    const w1 = tokenize(c1), w2 = tokenize(c2);
+                    return {
+                        type: 'Satzgefüge',
+                        fullSentence: `${c1}, ${c2}.`,
+                        words: [...w1, ...w2],
+                        requiredCommas: [w1.length - 1],
+                        optionalCommas: [],
+                        clauses: [
+                            { type: 'Nebensatz', text: c1, words: w1, finiteVerbIndex: w1.length - 1, explanation: `Im Nebensatz steht das finite Verb „${ns.aux}“ ganz am Ende.` },
+                            { type: 'Hauptsatz', text: c2, words: w2, finiteVerbIndex: 0, explanation: `Der Nebensatz besetzt Position 1 – im Hauptsatz steht „${w2[0]}“ direkt nach dem Komma.` }
+                        ],
+                        explanation: `Vorangestellter Nebensatz + Hauptsatz = <strong>Satzgefüge</strong>.`
+                    };
+                } else {
+                    const conj = pick(['weil', 'obwohl', 'dass']);
+                    const c1 = `${n1} ${h1.aux} ${h1.rest} ${h1.end}`;
+                    const c2 = `${conj} ${n2} ${ns.rest} ${ns.end} ${ns.aux}`;
+                    const w1 = tokenize(c1), w2 = tokenize(c2);
+                    const v1 = n1.split(' ').length;
+                    return {
+                        type: 'Satzgefüge',
+                        fullSentence: `${c1}, ${c2}.`,
+                        words: [...w1, ...w2],
+                        requiredCommas: [w1.length - 1],
+                        optionalCommas: [],
+                        clauses: [
+                            { type: 'Hauptsatz', text: c1, words: w1, finiteVerbIndex: v1, explanation: `Prädikatsklammer im Hauptsatz: „${h1.aux}“ ... „${h1.end}“.` },
+                            { type: 'Nebensatz', text: c2, words: w2, finiteVerbIndex: w2.length - 1, explanation: `Im Nebensatz steht „${ns.aux}“ am Ende.` }
+                        ],
+                        explanation: `Ein <strong>Satzgefüge</strong> mit Prädikatsklammer im Hauptsatz und Verbgruppe am Ende des Nebensatzes.`
+                    };
+                }
+            }
+        }
+
+        function generateLevel3() {
+            const [n1, n2, n3] = pickDistinctNames(3);
+            if (Math.random() < 0.45) {
+                const c1 = `${n1} möchte einen Drachen füttern`;
+                const c2 = `${n2} muss die Feuerwehr rufen`;
+                const c3 = `und ${n3} hat einen Eimer Gummibärchen versteckt`;
+                const w1 = tokenize(c1), w2 = tokenize(c2), w3 = tokenize(c3);
+                return {
+                    type: 'Satzreihe',
+                    fullSentence: `${c1}, ${c2} ${c3}.`,
+                    words: [...w1, ...w2, ...w3],
+                    requiredCommas: [w1.length - 1],
+                    optionalCommas: [w1.length + w2.length - 1],
+                    clauses: [
+                        { type: 'Hauptsatz', text: c1, words: w1, finiteVerbIndex: n1.split(' ').length, explanation: '1. Hauptsatz mit Prädikatsklammer.' },
+                        { type: 'Hauptsatz', text: c2, words: w2, finiteVerbIndex: n2.split(' ').length, explanation: '2. Hauptsatz mit Prädikatsklammer.' },
+                        { type: 'Hauptsatz', text: c3, words: w3, finiteVerbIndex: 1 + n3.split(' ').length, explanation: '3. Hauptsatz; „und“ zählt nicht als Satzglied.' }
+                    ],
+                    explanation: 'Drei gleichrangige Hauptsätze bilden eine <strong>Satzreihe</strong>.'
+                };
+            } else {
+                const c1 = `${n1} hat eine Banane gekauft`;
+                const c2 = `weil ${n2} einen Obstsalat machen möchte`;
+                const c3 = `obwohl ${n3} eigentlich Gurkensuppe kochen wollte`;
+                const w1 = tokenize(c1), w2 = tokenize(c2), w3 = tokenize(c3);
+                return {
+                    type: 'Satzgefüge',
+                    fullSentence: `${c1}, ${c2}, ${c3}.`,
+                    words: [...w1, ...w2, ...w3],
+                    requiredCommas: [w1.length - 1, w1.length + w2.length - 1],
+                    optionalCommas: [],
+                    clauses: [
+                        { type: 'Hauptsatz', text: c1, words: w1, finiteVerbIndex: n1.split(' ').length, explanation: 'Im Hauptsatz steht „hat“ an Position 2.' },
+                        { type: 'Nebensatz', text: c2, words: w2, finiteVerbIndex: w2.length - 1, explanation: 'Im weil-Nebensatz steht „möchte“ am Ende.' },
+                        { type: 'Nebensatz', text: c3, words: w3, finiteVerbIndex: w3.length - 1, explanation: 'Im obwohl-Nebensatz steht „wollte“ am Ende.' }
+                    ],
+                    explanation: 'Ein Hauptsatz mit zwei Nebensätzen bildet ein <strong>Satzgefüge</strong>.'
+                };
+            }
+        }
+
+        function generateLevel4() {
+            return generateLevel2();
+        }
+
+        function generateLevel5() {
+            const [n1, n2, n3] = pickDistinctNames(3);
+            const variants = [
+                () => {
+                    const c1 = `${n1} möchte eine Pizza backen`;
+                    const c2 = `weil ${n2} Hunger bekommen hat`;
+                    const c3 = `obwohl ${n3} gerade einen Brokkoli gegessen hat`;
+                    const w1 = tokenize(c1), w2 = tokenize(c2), w3 = tokenize(c3);
+                    return {
+                        type: 'Satzgefüge',
+                        fullSentence: `${c1}, ${c2}, ${c3}.`,
+                        words: [...w1, ...w2, ...w3],
+                        requiredCommas: [w1.length - 1, w1.length + w2.length - 1],
+                        optionalCommas: [],
+                        clauses: [
+                            { type: 'Hauptsatz', text: c1, words: w1, finiteVerbIndex: null, explanation: 'Hauptsatz.' },
+                            { type: 'Nebensatz', text: c2, words: w2, finiteVerbIndex: null, explanation: 'Nebensatz mit „weil“.' },
+                            { type: 'Nebensatz', text: c3, words: w3, finiteVerbIndex: null, explanation: 'Nebensatz mit „obwohl“.' }
+                        ],
+                        explanation: 'Zwischen dem Hauptsatz und den beiden Nebensätzen steht jeweils zwingend ein Komma.'
+                    };
+                },
+                () => {
+                    const c1 = `${n1} will einen Pinguin besuchen`;
+                    const c2 = `und ${n2} möchte eine Gurkensuppe bestellen`;
+                    const c3 = `aber ${n3} hat das Geld im Kühlschrank verloren`;
+                    const w1 = tokenize(c1), w2 = tokenize(c2), w3 = tokenize(c3);
+                    return {
+                        type: 'Satzreihe',
+                        fullSentence: `${c1} ${c2}, ${c3}.`,
+                        words: [...w1, ...w2, ...w3],
+                        requiredCommas: [w1.length + w2.length - 1],
+                        optionalCommas: [w1.length - 1],
+                        clauses: [
+                            { type: 'Hauptsatz', text: c1, words: w1, finiteVerbIndex: null, explanation: '1. Hauptsatz.' },
+                            { type: 'Hauptsatz', text: c2, words: w2, finiteVerbIndex: null, explanation: '2. Hauptsatz mit „und“ (Komma fakultativ).' },
+                            { type: 'Hauptsatz', text: c3, words: w3, finiteVerbIndex: null, explanation: '3. Hauptsatz mit „aber“ (Komma Pflicht!).' }
+                        ],
+                        explanation: 'Vor „und“ ist das Komma zwischen Hauptsätzen fakultativ, vor „aber“ jedoch zwingend vorgeschrieben.'
+                    };
+                },
+                () => {
+                    const c1 = `${n1} hat einen Elefanten gekauft`;
+                    const c2 = `${n2} möchte ihn mit Gummibärchen baden`;
+                    const c3 = `aber ${n3} muss zuerst die Badewanne reparieren`;
+                    const w1 = tokenize(c1), w2 = tokenize(c2), w3 = tokenize(c3);
+                    return {
+                        type: 'Satzreihe',
+                        fullSentence: `${c1}, ${c2}, ${c3}.`,
+                        words: [...w1, ...w2, ...w3],
+                        requiredCommas: [w1.length - 1, w1.length + w2.length - 1],
+                        optionalCommas: [],
+                        clauses: [
+                            { type: 'Hauptsatz', text: c1, words: w1, finiteVerbIndex: null, explanation: '1. Hauptsatz.' },
+                            { type: 'Hauptsatz', text: c2, words: w2, finiteVerbIndex: null, explanation: '2. Hauptsatz ohne Konjunktion.' },
+                            { type: 'Hauptsatz', text: c3, words: w3, finiteVerbIndex: null, explanation: '3. Hauptsatz mit „aber“.' }
+                        ],
+                        explanation: 'Hauptsätze ohne „und“/„oder“ werden immer durch ein Komma getrennt.'
+                    };
+                }
+            ];
+            return pick(variants)();
+        }
+
+        function generateLevel6() {
+            const [n1] = pickDistinctNames(1);
+            if (Math.random() < 0.6) {
+                const options = [
+                    { part1: `${n1} hat den Elefanten`, rel: `der einen Kartoffelhut getragen hat`, part2: `zum Geburtstag eingeladen`, relVerbIdx: 5, refWord: 'Elefanten' },
+                    { part1: `${n1} möchte den Drachen`, rel: `dessen Schwanz Feuer gefangen hat`, part2: `mit Gurkensuppe retten`, relVerbIdx: 5, refWord: 'Drachen' },
+                    { part1: `${n1} hat den Pinguin`, rel: `der gestern eine Pizza bestellt hat`, part2: `in den Kühlschrank eingeladen`, relVerbIdx: 6, refWord: 'Pinguin' }
+                ];
+                const o = pick(options);
+                const p1W = tokenize(o.part1), rW = tokenize(o.rel), p2W = tokenize(o.part2);
+                const hsFullWords = [...p1W, ...p2W];
+                const hsVerbIdx = n1.split(' ').length;
+                return {
+                    type: 'Satzgefüge',
+                    fullSentence: `${o.part1}, ${o.rel}, ${o.part2}.`,
+                    words: [...p1W, ...rW, ...p2W],
+                    requiredCommas: [p1W.length - 1, p1W.length + rW.length - 1],
+                    optionalCommas: [],
+                    clauses: [
+                        { type: 'Hauptsatz (unterbrochen)', text: `${o.part1} ${o.part2}`, words: hsFullWords, finiteVerbIndex: hsVerbIdx, explanation: `Im Hauptsatz (ohne eingeschobenen Relativsatz) steht „${hsFullWords[hsVerbIdx]}“ an Position 2.` },
+                        { type: 'Relativsatz', text: o.rel, words: rW, finiteVerbIndex: o.relVerbIdx, explanation: `Der Relativsatz bezieht sich auf „${o.refWord}“ und endet mit dem finiten Verb „${rW[o.relVerbIdx]}“.` }
+                    ],
+                    explanation: `Der eingeschobene Relativsatz bezieht sich auf „${o.refWord}“ und benötigt <strong>zwei Kommas</strong>.`
+                };
+            } else {
+                const c1 = `${n1} möchte den Pinguin besuchen`;
+                const c2 = `der gestern eine Pizza bestellt hat`;
+                const w1 = tokenize(c1), w2 = tokenize(c2);
+                return {
+                    type: 'Satzgefüge',
+                    fullSentence: `${c1}, ${c2}.`,
+                    words: [...w1, ...w2],
+                    requiredCommas: [w1.length - 1],
+                    optionalCommas: [],
+                    clauses: [
+                        { type: 'Hauptsatz', text: c1, words: w1, finiteVerbIndex: n1.split(' ').length, explanation: 'Im Hauptsatz steht „möchte“ an Position 2.' },
+                        { type: 'Relativsatz', text: c2, words: w2, finiteVerbIndex: w2.length - 1, explanation: 'Der Relativsatz bezieht sich auf „Pinguin“; finites Verb: „hat“.' }
+                    ],
+                    explanation: 'Der Relativsatz steht am Satzende und wird durch ein Komma abgetrennt.'
+                };
+            }
+        }
+
+        function generateLevel7() {
+            const [n1] = pickDistinctNames(1);
+            const variants = [
+                { c1: `${n1} hat einen Pinguin gekauft`, inf: `um mit ihm Tango zu tanzen`, rule: 'Bei „um ... zu“ ist das Komma grammatisch obligatorisch (Pflicht).' },
+                { c1: `${n1} ist nach Hause gerannt`, inf: `ohne seine fliegende Pizza zu fangen`, rule: 'Bei „ohne ... zu“ ist das Komma grammatisch obligatorisch (Pflicht).' },
+                { c1: `${n1} hat den Plan entwickelt`, inf: `einen Kühlschrank zu heiraten`, rule: 'Die Infinitivgruppe hängt von einem Nomen („Plan“) ab – hier ist das Komma Pflicht.' },
+                { c1: `${n1} hat sich darauf gefreut`, inf: `mit einer Kartoffel zu telefonieren`, rule: 'Das hinweisende Wort „darauf“ macht das Komma grammatisch obligatorisch.' },
+                { c1: `${n1} hat versucht`, inf: `mit drei Brokkolis zu jonglieren`, rule: 'Grammatisch wäre das Komma hier fakultativ, wird aber durch unsere besondere Übungsregel verlangt!' }
+            ];
+            const v = pick(variants);
+            const w1 = tokenize(v.c1), w2 = tokenize(v.inf);
+            const v1 = n1.split(' ').length;
+            return {
+                type: 'Satzgefüge',
+                fullSentence: `${v.c1}, ${v.inf}.`,
+                words: [...w1, ...w2],
+                requiredCommas: [w1.length - 1],
+                optionalCommas: [],
+                clauses: [
+                    { type: 'Hauptsatz', text: v.c1, words: w1, finiteVerbIndex: v1, explanation: `Im Hauptsatz steht das finite Verb „${w1[v1]}“ an Position 2.` },
+                    { type: 'Infinitivgruppe', text: v.inf, words: w2, finiteVerbIndex: null, explanation: 'Eine Infinitivgruppe besitzt <strong>kein finites Verb</strong>!' }
+                ],
+                explanation: `${v.rule} Ein Infinitiv mit „zu“ ist niemals ein finites Verb.`
+            };
+        }
+
+        function generateLevel8() {
+            const [n1, n2] = pickDistinctNames(2);
+            const variants = [
+                () => {
+                    const p1 = `${n1} möchte den Pinguin`;
+                    const rel = `der im Kühlschrank wohnt`;
+                    const p2 = `besuchen`;
+                    const inf = `um ihm eine Pizza zu schenken`;
+                    const w1 = tokenize(p1), wR = tokenize(rel), w2 = tokenize(p2), wI = tokenize(inf);
+                    return {
+                        type: 'Satzgefüge',
+                        fullSentence: `${p1}, ${rel}, ${p2}, ${inf}.`,
+                        words: [...w1, ...wR, ...w2, ...wI],
+                        requiredCommas: [w1.length - 1, w1.length + wR.length - 1, w1.length + wR.length + w2.length - 1],
+                        optionalCommas: [],
+                        clauses: [
+                            { type: 'Hauptsatz (unterbrochen)', text: `${p1} ${p2}`, words: [...w1, ...w2], finiteVerbIndex: n1.split(' ').length, explanation: 'Im Hauptsatz steht „möchte“ an Position 2.' },
+                            { type: 'Relativsatz', text: rel, words: wR, finiteVerbIndex: wR.length - 1, explanation: 'Relativsatz zu „Pinguin“; finites Verb: „wohnt“.' },
+                            { type: 'Infinitivgruppe', text: inf, words: wI, finiteVerbIndex: null, explanation: 'Infinitivgruppe mit „um ... zu“ – kein finites Verb!' }
+                        ],
+                        explanation: 'Eingeschobener Relativsatz (2 Kommas) + Infinitivgruppe mit „um ... zu“ (Pflichtkomma).'
+                    };
+                },
+                () => {
+                    const c1 = `${n1} hat einen Kühlschrank gekauft`;
+                    const rel = `der mit ihm tanzen kann`;
+                    const ns = `weil ${n2} behauptet hat`;
+                    const ds = `dass normale Kühlschränke langweilig sind`;
+                    const w1 = tokenize(c1), wR = tokenize(rel), wN = tokenize(ns), wD = tokenize(ds);
+                    return {
+                        type: 'Satzgefüge',
+                        fullSentence: `${c1}, ${rel}, ${ns}, ${ds}.`,
+                        words: [...w1, ...wR, ...wN, ...wD],
+                        requiredCommas: [w1.length - 1, w1.length + wR.length - 1, w1.length + wR.length + wN.length - 1],
+                        optionalCommas: [],
+                        clauses: [
+                            { type: 'Hauptsatz', text: c1, words: w1, finiteVerbIndex: n1.split(' ').length, explanation: 'Hauptsatz mit Prädikatsklammer.' },
+                            { type: 'Relativsatz', text: rel, words: wR, finiteVerbIndex: wR.length - 1, explanation: 'Relativsatz zu „Kühlschrank“; finites Verb: „kann“.' },
+                            { type: 'Nebensatz', text: ns, words: wN, finiteVerbIndex: wN.length - 1, explanation: 'weil-Nebensatz; finites Verb: „hat“.' },
+                            { type: 'Nebensatz', text: ds, words: wD, finiteVerbIndex: wD.length - 1, explanation: 'dass-Nebensatz; finites Verb: „sind“.' }
+                        ],
+                        explanation: 'Hauptsatz + Relativsatz + weil-Nebensatz + dass-Nebensatz.'
+                    };
+                }
+            ];
+            return pick(variants)();
+        }
+
+        function generateLevel9() {
+            const [n1, n2, n3] = pickDistinctNames(3);
+            const variants = [
+                () => {
+                    const ns1 = `Obwohl ${n1} fest versprochen hat`;
+                    const inf1 = `den riesigen Brokkoli zu bewachen`;
+                    const p1 = `hat ${n2} den Pinguin`;
+                    const rel = `der einen Kartoffelhut trägt`;
+                    const p2 = `heimlich angerufen`;
+                    const ns2 = `weil ${n3} sofort eine Gurkensuppe kochen wollte`;
+                    const wN1 = tokenize(ns1), wI1 = tokenize(inf1), wP1 = tokenize(p1), wR = tokenize(rel), wP2 = tokenize(p2), wN2 = tokenize(ns2);
+                    const c1End = wN1.length - 1;
+                    const c2End = c1End + wI1.length;
+                    const c3End = c2End + wP1.length;
+                    const c4End = c3End + wR.length;
+                    const c5End = c4End + wP2.length;
+                    return {
+                        type: 'Satzgefüge',
+                        fullSentence: `${ns1}, ${inf1}, ${p1}, ${rel}, ${p2}, ${ns2}.`,
+                        words: [...wN1, ...wI1, ...wP1, ...wR, ...wP2, ...wN2],
+                        requiredCommas: [c1End, c2End, c3End, c4End, c5End],
+                        optionalCommas: [],
+                        clauses: [
+                            { type: 'Nebensatz', text: ns1, words: wN1, finiteVerbIndex: wN1.length - 1, explanation: 'Vorangestellter obwohl-Nebensatz; finites Verb: „hat“.' },
+                            { type: 'Infinitivgruppe', text: inf1, words: wI1, finiteVerbIndex: null, explanation: 'Eingeschobene Infinitivgruppe – kein finites Verb!' },
+                            { type: 'Hauptsatz (unterbrochen)', text: `${p1} ${p2}`, words: [...wP1, ...wP2], finiteVerbIndex: 0, explanation: 'Der Hauptsatz beginnt direkt mit dem finiten Verb „hat“.' },
+                            { type: 'Relativsatz', text: rel, words: wR, finiteVerbIndex: wR.length - 1, explanation: 'Eingeschobener Relativsatz zu „Pinguin“; finites Verb: „trägt“.' },
+                            { type: 'Nebensatz', text: ns2, words: wN2, finiteVerbIndex: wN2.length - 1, explanation: 'weil-Nebensatz am Ende; finites Verb: „wollte“.' }
+                        ],
+                        explanation: 'Extrem-Schachtelsatz! Vorangestellter Nebensatz, eingeschobene Infinitivgruppe, unterbrochener Hauptsatz mit Relativsatz und abschließender weil-Nebensatz.'
+                    };
+                },
+                () => {
+                    const p1 = `${n1} konnte den Drachen`;
+                    const rel1 = `der in der Badewanne geschlafen hat`;
+                    const p2 = `überreden`;
+                    const inf1 = `seine Gummibärchen abzugeben`;
+                    const ns1 = `bevor ${n2} und ${n3} bemerkten`;
+                    const ds = `dass der Kühlschrank bereits leer war`;
+                    const wP1 = tokenize(p1), wR1 = tokenize(rel1), wP2 = tokenize(p2), wI1 = tokenize(inf1), wN1 = tokenize(ns1), wD = tokenize(ds);
+                    const c1End = wP1.length - 1;
+                    const c2End = c1End + wR1.length;
+                    const c3End = c2End + wP2.length;
+                    const c4End = c3End + wI1.length;
+                    const c5End = c4End + wN1.length;
+                    return {
+                        type: 'Satzgefüge',
+                        fullSentence: `${p1}, ${rel1}, ${p2}, ${inf1}, ${ns1}, ${ds}.`,
+                        words: [...wP1, ...wR1, ...wP2, ...wI1, ...wN1, ...wD],
+                        requiredCommas: [c1End, c2End, c3End, c4End, c5End],
+                        optionalCommas: [],
+                        clauses: [
+                            { type: 'Hauptsatz (unterbrochen)', text: `${p1} ${p2}`, words: [...wP1, ...wP2], finiteVerbIndex: n1.split(' ').length, explanation: 'Hauptsatz mit Prädikatsklammer „konnte ... überreden“.' },
+                            { type: 'Relativsatz', text: rel1, words: wR1, finiteVerbIndex: wR1.length - 1, explanation: 'Eingeschobener Relativsatz zu „Drachen“; finites Verb: „hat“.' },
+                            { type: 'Infinitivgruppe', text: inf1, words: wI1, finiteVerbIndex: null, explanation: 'Infinitivgruppe – besitzt kein finites Verb!' },
+                            { type: 'Nebensatz', text: ns1, words: wN1, finiteVerbIndex: wN1.length - 1, explanation: 'bevor-Nebensatz; finites Verb: „bemerkten“.' },
+                            { type: 'Nebensatz', text: ds, words: wD, finiteVerbIndex: wD.length - 1, explanation: 'dass-Nebensatz; finites Verb: „war“.' }
+                        ],
+                        explanation: '5-fach gegliedertes Meisterwerk mit doppelter Einbettung, Relativsatz, Infinitivgruppe und zwei untergeordneten Nebensätzen.'
+                    };
+                }
+            ];
+            return pick(variants)();
+        }
+
+        function generateTask(levelId) {
+            switch (levelId) {
+                case 1: return generateLevel1();
+                case 2: return generateLevel2();
+                case 3: return generateLevel3();
+                case 4: return generateLevel4();
+                case 5: return generateLevel5();
+                case 6: return generateLevel6();
+                case 7: return generateLevel7();
+                case 8: return generateLevel8();
+                case 9: return generateLevel9();
+                default: return generateLevel1();
+            }
+        }
+
+        /* =========================================================================
+           4. SPIELZUSTAND (STATE)
+           ========================================================================= */
+        const state = {
+            mode: 'game', // 'game' oder 'diagnostic'
+            currentLevel: 1,
+            score: 0,
+            round: 1,
+            streak: 0,
+            consecutiveWrong: 0,
+            recentErrorsPerRound: [],
+            currentRoundErrors: 0,
+            task: null,
+            steps: [],
+            stepIndex: 0,
+            isFirstTryOnStep: true,
+            roundHadError: false,
+            selectedCommas: new Set(),
+            // Diagnosetest-Tracking
+            diagIssues: new Set()
+        };
+
+        /* =========================================================================
+           5. DOM-REFERENZEN & HILFSFUNKTIONEN
+           ========================================================================= */
+        const el = {
+            startScreen: document.getElementById('start-screen'),
+            gameScreen: document.getElementById('game-screen'),
+            levelGrid: document.getElementById('level-grid'),
+            switchLevelGrid: document.getElementById('switch-level-grid'),
+            btnStartDiagnostic: document.getElementById('btn-start-diagnostic'),
+            hudLevelBadge: document.getElementById('hud-level-badge'),
+            hudScore: document.getElementById('hud-score'),
+            hudProgressContainer: document.getElementById('hud-progress-container'),
+            hudStreakLabel: document.getElementById('hud-streak-label'),
+            hudRoundLabel: document.getElementById('hud-round-label'),
+            hudProgressBar: document.getElementById('hud-progress-bar'),
+            infinitivRuleBanner: document.getElementById('infinitiv-rule-banner'),
+            stepIndicator: document.getElementById('step-indicator'),
+            firstTryBadge: document.getElementById('first-try-badge'),
+            questionTitle: document.getElementById('question-title'),
+            sentenceDisplay: document.getElementById('sentence-display'),
+            interactionArea: document.getElementById('interaction-area'),
+            feedbackBox: document.getElementById('feedback-box'),
+            nextActionArea: document.getElementById('next-action-area'),
+            btnNext: document.getElementById('btn-next'),
+            btnSwitchLevel: document.getElementById('btn-switch-level'),
+            switchModal: document.getElementById('switch-modal'),
+            btnCloseSwitchModal: document.getElementById('btn-close-switch-modal'),
+            btnModalHome: document.getElementById('btn-modal-home'),
+            modalScore: document.getElementById('modal-score'),
+            adaptiveModal: document.getElementById('adaptive-modal'),
+            adaptiveButtons: document.getElementById('adaptive-buttons'),
+            adaptiveText: document.getElementById('adaptive-text'),
+            levelupModal: document.getElementById('levelup-modal'),
+            levelupText: document.getElementById('levelup-text'),
+            btnContinueLevelup: document.getElementById('btn-continue-levelup')
+        };
+
+        function triggerConfetti() {
+            const colors = ['#f59e0b', '#10b981', '#6366f1', '#ec4899', '#06b6d4', '#eab308'];
+            for (let i = 0; i < 45; i++) {
+                const div = document.createElement('div');
+                div.className = 'confetti-piece';
+                div.style.left = Math.random() * 100 + 'vw';
+                div.style.backgroundColor = pick(colors);
+                div.style.animationDelay = Math.random() * 0.6 + 's';
+                div.style.borderRadius = Math.random() < 0.5 ? '50%' : '2px';
+                document.body.appendChild(div);
+                setTimeout(() => div.remove(), 3500);
+            }
+        }
+
+        function renderLevelButtons(container, onSelect) {
+            container.innerHTML = '';
+            LEVELS.forEach(lvl => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `bg-gradient-to-br ${lvl.color} border-2 rounded-2xl p-3.5 text-left transition transform hover:-translate-y-0.5 active:scale-[0.98] shadow-sm flex items-start gap-2.5`;
+                btn.innerHTML = `
+                    <span class="text-2xl leading-none mt-0.5 shrink-0">${lvl.emoji}</span>
+                    <div>
+                        <div class="font-bold text-sm sm:text-base leading-tight">Stufe ${lvl.id} – ${lvl.name}</div>
+                        <div class="text-xs opacity-85 mt-1">${lvl.desc}</div>
+                    </div>
+                `;
+                btn.addEventListener('click', () => onSelect(lvl.id));
+                container.appendChild(btn);
+            });
+        }
+
+        function updateHUD() {
+            if (state.mode === 'diagnostic') {
+                el.hudLevelBadge.textContent = '🩺 Diagnosetest (Stufe 8)';
+                el.hudProgressContainer.classList.add('hidden');
+                el.infinitivRuleBanner.classList.remove('hidden');
+            } else {
+                const lvl = LEVELS[state.currentLevel - 1];
+                el.hudLevelBadge.textContent = `${lvl.emoji} Stufe ${lvl.id} – ${lvl.name}`;
+                el.hudProgressContainer.classList.remove('hidden');
+                el.hudRoundLabel.textContent = `Runde ${state.round}`;
+                if (lvl.requiredStreak === Infinity) {
+                    el.hudStreakLabel.textContent = `Fehlerfreie Serie: ${state.streak} (Höchste Stufe 🔥)`;
+                    el.hudProgressBar.style.width = '100%';
+                } else {
+                    el.hudStreakLabel.textContent = `Fehlerfreie Durchgänge hintereinander: ${state.streak} / ${lvl.requiredStreak}`;
+                    el.hudProgressBar.style.width = `${Math.min(100, (state.streak / lvl.requiredStreak) * 100)}%`;
+                }
+                if (state.currentLevel >= 7) {
+                    el.infinitivRuleBanner.classList.remove('hidden');
+                } else {
+                    el.infinitivRuleBanner.classList.add('hidden');
+                }
+            }
+            el.hudScore.textContent = state.score;
+        }
+
+        /* =========================================================================
+           6. SPIEL- & DIAGNOSE-ABLAUF
+           ========================================================================= */
+        function startGame(levelId, resetStreak = true) {
+            state.mode = 'game';
+            state.currentLevel = levelId;
+            if (resetStreak) state.streak = 0;
+            state.consecutiveWrong = 0;
+            state.recentErrorsPerRound = [];
+            el.startScreen.classList.add('hidden');
+            el.switchModal.classList.add('hidden');
+            el.adaptiveModal.classList.add('hidden');
+            el.gameScreen.classList.remove('hidden');
+            updateHUD();
+            startNewRound();
+        }
+
+        function startDiagnostic() {
+            state.mode = 'diagnostic';
+            state.currentLevel = 8;
+            state.diagIssues = new Set();
+            el.startScreen.classList.add('hidden');
+            el.switchModal.classList.add('hidden');
+            el.gameScreen.classList.remove('hidden');
+            updateHUD();
+            startNewRound();
+        }
+
+        function buildStepsForLevel(levelId, task) {
+            const steps = [];
+            if (levelId <= 3) {
+                steps.push({ kind: 'sentence_type' });
+                task.clauses.forEach((_, idx) => steps.push({ kind: 'finite_verb', clauseIndex: idx }));
+            } else if (levelId === 4 || levelId === 5) {
+                steps.push({ kind: 'sentence_type' });
+                steps.push({ kind: 'commas' });
+            } else {
+                steps.push({ kind: 'commas' });
+                task.clauses.forEach((_, idx) => steps.push({ kind: 'finite_verb', clauseIndex: idx }));
+            }
+            steps.push({ kind: 'resolution' });
+            return steps;
+        }
+
+        function startNewRound() {
+            state.task = generateTask(state.mode === 'diagnostic' ? 8 : state.currentLevel);
+            state.steps = buildStepsForLevel(state.mode === 'diagnostic' ? 8 : state.currentLevel, state.task);
+            state.stepIndex = 0;
+            state.roundHadError = false;
+            state.currentRoundErrors = 0;
+            state.selectedCommas = new Set();
+            renderStep();
+        }
+
+        function renderStep() {
+            const step = state.steps[state.stepIndex];
+            state.isFirstTryOnStep = true;
+            el.feedbackBox.classList.add('hidden');
+            el.nextActionArea.classList.add('hidden');
+            el.interactionArea.innerHTML = '';
+
+            if (step.kind === 'resolution') {
+                if (state.mode === 'diagnostic') {
+                    renderDiagnosticResult();
+                } else {
+                    el.stepIndicator.textContent = 'Auflösung';
+                    el.firstTryBadge.classList.add('hidden');
+                    renderResolution();
+                }
+                return;
+            }
+
+            const totalActiveSteps = state.steps.length - 1;
+            el.stepIndicator.textContent = `Schritt ${state.stepIndex + 1} von ${totalActiveSteps}`;
+            el.firstTryBadge.classList.remove('hidden');
+            el.firstTryBadge.textContent = '🎯 Erster Versuch zählt!';
+            el.firstTryBadge.className = 'text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full';
+
+            if (step.kind === 'sentence_type') {
+                el.questionTitle.textContent = 'Ist das eine Satzreihe oder ein Satzgefüge?';
+                el.sentenceDisplay.textContent = state.currentLevel >= 4
+                    ? state.task.words.join(' ') + '.'
+                    : state.task.fullSentence;
+
+                const row = document.createElement('div');
+                row.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
+                ['Satzreihe', 'Satzgefüge'].forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 px-6 rounded-2xl text-lg shadow-md transition active:scale-95';
+                    btn.textContent = opt;
+                    btn.addEventListener('click', () => handleSentenceTypeAnswer(opt));
+                    row.appendChild(btn);
+                });
+                el.interactionArea.appendChild(row);
+            } else if (step.kind === 'finite_verb') {
+                const clause = state.task.clauses[step.clauseIndex];
+                el.questionTitle.textContent = `Welches Wort ist das finite (gebeugte) Verb in diesem Teilsatz?`;
+                el.sentenceDisplay.textContent = clause.words.join(' ');
+
+                const wrap = document.createElement('div');
+                wrap.className = 'flex flex-wrap justify-center gap-2 sm:gap-2.5';
+                clause.words.forEach((word, wIdx) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'word-btn bg-white hover:bg-indigo-50 border-2 border-slate-200 hover:border-indigo-400 text-slate-800 font-semibold px-3.5 py-2.5 rounded-xl text-base sm:text-lg shadow-sm';
+                    btn.textContent = word;
+                    btn.addEventListener('click', () => handleVerbAnswer(wIdx, clause));
+                    wrap.appendChild(btn);
+                });
+                el.interactionArea.appendChild(wrap);
+
+                if (clause.type === 'Infinitivgruppe') {
+                    const noVerbWrap = document.createElement('div');
+                    noVerbWrap.className = 'flex justify-center mt-4';
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'bg-purple-600 hover:bg-purple-700 text-white font-bold px-6 py-3 rounded-xl shadow-md transition active:scale-95';
+                    btn.textContent = 'Kein finites Verb vorhanden';
+                    btn.addEventListener('click', () => handleVerbAnswer(null, clause));
+                    noVerbWrap.appendChild(btn);
+                    el.interactionArea.appendChild(noVerbWrap);
+                }
+            } else if (step.kind === 'commas') {
+                el.questionTitle.textContent = 'Klicke auf die Wörter, hinter denen ein Komma stehen muss:';
+                renderCommaSentenceLive();
+
+                const controls = document.createElement('div');
+                controls.className = 'flex flex-wrap justify-center gap-3 mt-4';
+
+                const btnNoComma = document.createElement('button');
+                btnNoComma.type = 'button';
+                btnNoComma.className = 'bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-5 py-3 rounded-xl transition active:scale-95';
+                btnNoComma.textContent = 'Kein Komma notwendig';
+                btnNoComma.addEventListener('click', () => {
+                    state.selectedCommas.clear();
+                    renderCommaSentenceLive();
+                    handleCommaCheck();
+                });
+
+                const btnCheck = document.createElement('button');
+                btnCheck.type = 'button';
+                btnCheck.className = 'bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-7 py-3 rounded-xl shadow-md transition active:scale-95';
+                btnCheck.textContent = 'Antwort prüfen';
+                btnCheck.addEventListener('click', handleCommaCheck);
+
+                controls.appendChild(btnNoComma);
+                controls.appendChild(btnCheck);
+                el.interactionArea.appendChild(controls);
+            }
+        }
+
+        function renderCommaSentenceLive() {
+            el.sentenceDisplay.innerHTML = '';
+            const wrap = document.createElement('div');
+            wrap.className = 'flex flex-wrap justify-center items-baseline gap-1.5 sm:gap-2';
+            state.task.words.forEach((word, idx) => {
+                const isLast = idx === state.task.words.length - 1;
+                const hasComma = state.selectedCommas.has(idx);
+                if (isLast) {
+                    const span = document.createElement('span');
+                    span.className = 'px-1 py-1.5 text-base sm:text-xl font-semibold text-slate-800';
+                    span.textContent = word + '.';
+                    wrap.appendChild(span);
+                    return;
+                }
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `word-btn px-2.5 py-1.5 rounded-xl border-2 text-base sm:text-xl font-semibold ${
+                    hasComma
+                        ? 'bg-amber-100 border-amber-400 text-amber-900 shadow-sm'
+                        : 'bg-white border-slate-200 hover:border-indigo-300 text-slate-800'
+                }`;
+                btn.textContent = hasComma ? `${word},` : word;
+                btn.addEventListener('click', () => {
+                    if (state.selectedCommas.has(idx)) state.selectedCommas.delete(idx);
+                    else state.selectedCommas.add(idx);
+                    renderCommaSentenceLive();
+                });
+                wrap.appendChild(btn);
+            });
+            el.sentenceDisplay.appendChild(wrap);
+        }
+
+        function registerCorrect() {
+            if (state.isFirstTryOnStep) state.score += 1;
+            state.consecutiveWrong = 0;
+            updateHUD();
+            showFeedback(true, `${pick(PRAISE_MESSAGES)} ${state.isFirstTryOnStep ? '+1 Punkt!' : 'Richtig korrigiert!'}`);
+            setTimeout(() => {
+                state.stepIndex++;
+                renderStep();
+            }, 850);
+        }
+
+        function registerWrong(tipText, diagCategory = null) {
+            state.isFirstTryOnStep = false;
+            state.roundHadError = true;
+            state.currentRoundErrors += 1;
+            state.consecutiveWrong += 1;
+            state.streak = 0;
+            if (state.mode === 'diagnostic' && diagCategory) {
+                state.diagIssues.add(diagCategory);
+            }
+
+            el.firstTryBadge.textContent = '🔁 Korrektur-Versuch';
+            el.firstTryBadge.className = 'text-xs sm:text-sm font-semibold text-amber-700 bg-amber-50 px-3 py-1 rounded-full';
+            updateHUD();
+            showFeedback(false, tipText);
+
+            if (state.mode === 'game') {
+                const last3Sum = state.recentErrorsPerRound.slice(-2).reduce((a, b) => a + b, 0) + state.currentRoundErrors;
+                if (state.currentLevel > 1 && (state.consecutiveWrong >= 3 || last3Sum >= 5)) {
+                    setTimeout(() => openAdaptiveModal(), 650);
+                }
+            }
+        }
+
+        function handleSentenceTypeAnswer(selected) {
+            if (selected === state.task.type) {
+                registerCorrect();
+            } else {
+                const tip = selected === 'Satzreihe'
+                    ? 'Tipp: Steht dort eine unterordnende Konjunktion wie „weil“, „dass“ oder „obwohl“ (Verb am Ende)?'
+                    : 'Tipp: Prüfe, ob beide Teilsätze eigenständige Hauptsätze sind (z. B. mit „und“, „aber“, „oder“).';
+                registerWrong(tip, 'satzbau');
+            }
+        }
+
+        function handleVerbAnswer(selectedIdx, clause) {
+            if (selectedIdx === clause.finiteVerbIndex) {
+                registerCorrect();
+            } else {
+                const cat = clause.type === 'Infinitivgruppe' ? 'infinitiv' : (clause.type === 'Relativsatz' ? 'relativ' : 'verb');
+                const tip = clause.type === 'Infinitivgruppe'
+                    ? 'Tipp: Besitzt eine Infinitivgruppe mit „zu“ überhaupt ein gebeugtes (finites) Verb?'
+                    : 'Tipp: Mach die Personalprobe (ich/du/wir)! Welches Wort verändert seine Endung?';
+                registerWrong(tip, cat);
+            }
+        }
+
+        function handleCommaCheck() {
+            const req = new Set(state.task.requiredCommas);
+            const opt = new Set(state.task.optionalCommas);
+            let correctCount = 0, missingCount = 0, extraCount = 0;
+
+            req.forEach(idx => {
+                if (state.selectedCommas.has(idx)) correctCount++;
+                else missingCount++;
+            });
+            state.selectedCommas.forEach(idx => {
+                if (!req.has(idx) && !opt.has(idx)) extraCount++;
+            });
+
+            if (missingCount === 0 && extraCount === 0) {
+                registerCorrect();
+            } else {
+                const parts = [];
+                if (correctCount > 0) parts.push(`${correctCount} richtig gesetzt`);
+                if (missingCount > 0) parts.push(`${missingCount} fehlt noch`);
+                if (extraCount > 0) parts.push(`${extraCount} zu viel`);
+                registerWrong(`Noch nicht ganz! (${parts.join(', ')}). Passe deine Auswahl einfach an und prüfe erneut.`, 'komma');
+            }
+        }
+
+        function showFeedback(isSuccess, text) {
+            el.feedbackBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-800', 'bg-amber-50', 'border-amber-200', 'text-amber-900', 'shake', 'pop');
+            if (isSuccess) {
+                el.feedbackBox.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800', 'pop');
+                el.feedbackBox.innerHTML = `✅ ${text}`;
+            } else {
+                el.feedbackBox.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-900', 'shake');
+                el.feedbackBox.innerHTML = `💡 ${text}`;
+            }
+        }
+
+        function renderResolution() {
+            el.questionTitle.textContent = 'Auflösung & Erklärung';
+            el.sentenceDisplay.innerHTML = state.task.fullSentence;
+
+            const box = document.createElement('div');
+            box.className = 'space-y-3 text-left';
+
+            const summary = document.createElement('div');
+            summary.className = 'bg-indigo-50 border border-indigo-200 rounded-2xl p-4 text-indigo-900 text-sm sm:text-base';
+            summary.innerHTML = `<strong>Satzart:</strong> ${state.task.type}<br>${state.task.explanation}`;
+            box.appendChild(summary);
+
+            state.task.clauses.forEach((c, idx) => {
+                const div = document.createElement('div');
+                div.className = 'bg-slate-50 border border-slate-200 rounded-xl p-3 sm:p-4 text-sm sm:text-base';
+                const verbInfo = c.finiteVerbIndex !== null
+                    ? `<strong>Finites Verb:</strong> <span class="text-indigo-700 font-bold">${c.words[c.finiteVerbIndex]}</span>`
+                    : `<strong>Finites Verb:</strong> <em>keines vorhanden (Infinitivgruppe)</em>`;
+                div.innerHTML = `
+                    <div class="font-bold text-slate-800">${idx + 1}. ${c.type}</div>
+                    <div class="text-slate-700 mt-0.5">${c.text}</div>
+                    <div class="text-xs sm:text-sm text-slate-600 mt-1">${verbInfo} – ${c.explanation}</div>
+                `;
+                box.appendChild(div);
+            });
+
+            el.interactionArea.appendChild(box);
+            el.nextActionArea.classList.remove('hidden');
+
+            state.recentErrorsPerRound.push(state.currentRoundErrors);
+            if (state.recentErrorsPerRound.length > 3) state.recentErrorsPerRound.shift();
+            if (!state.roundHadError) state.streak += 1;
+            updateHUD();
+
+            const lvl = LEVELS[state.currentLevel - 1];
+            if (lvl.requiredStreak !== Infinity && state.streak >= lvl.requiredStreak) {
+                setTimeout(() => showLevelUp(state.currentLevel + 1), 400);
+            }
+        }
+
+        function renderDiagnosticResult() {
+            el.stepIndicator.textContent = 'Auswertung';
+            el.firstTryBadge.classList.add('hidden');
+            el.questionTitle.textContent = '🩺 Dein Diagnosetest-Ergebnis';
+            el.sentenceDisplay.innerHTML = state.task.fullSentence;
+
+            let recLevel = 8;
+            const issues = [];
+            if (state.diagIssues.has('verb')) {
+                issues.push('Finite Verben in Prädikatsklammern erkennen');
+                recLevel = Math.min(recLevel, 2);
+            }
+            if (state.diagIssues.has('komma')) {
+                issues.push('Kommasetzung in längeren Satzgefügen');
+                recLevel = Math.min(recLevel, 5);
+            }
+            if (state.diagIssues.has('relativ')) {
+                issues.push('Finite Verben in Relativsätzen');
+                recLevel = Math.min(recLevel, 6);
+            }
+            if (state.diagIssues.has('infinitiv')) {
+                issues.push('Infinitivgruppen (kein finites Verb)');
+                recLevel = Math.min(recLevel, 7);
+            }
+            if (issues.length === 0) recLevel = 9;
+
+            const recObj = LEVELS[recLevel - 1];
+            const box = document.createElement('div');
+            box.className = 'space-y-4 text-left';
+
+            if (issues.length === 0) {
+                box.innerHTML = `
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 text-emerald-900 text-center">
+                        <div class="text-3xl mb-2">🏆</div>
+                        <div class="font-extrabold text-lg">Fehlerfrei gemeistert!</div>
+                        <p class="mt-1 text-sm sm:text-base">Du bist bereit für die höchste Stufe: <strong>Stufe 9 – Grammatik-Legende 🔥</strong>!</p>
+                    </div>
+                `;
+            } else {
+                box.innerHTML = `
+                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5 text-amber-900">
+                        <div class="font-extrabold text-lg mb-2">Hier kannst du noch gezielt üben:</div>
+                        <ul class="list-disc list-inside space-y-1 text-sm sm:text-base">
+                            ${issues.map(i => `<li>${i}</li>`).join('')}
+                        </ul>
+                        <p class="mt-3 text-sm sm:text-base">
+                            Wir empfehlen dir den Start auf <strong>${recObj.emoji} Stufe ${recObj.id} – ${recObj.name}</strong>.
+                        </p>
+                    </div>
+                `;
+            }
+
+            const btnRec = document.createElement('button');
+            btnRec.type = 'button';
+            btnRec.className = 'w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 px-6 rounded-2xl shadow-lg text-lg transition active:scale-95';
+            btnRec.textContent = `${recObj.emoji} Auf Stufe ${recObj.id} (${recObj.name}) starten`;
+            btnRec.addEventListener('click', () => startGame(recObj.id, true));
+
+            const btnHome = document.createElement('button');
+            btnHome.type = 'button';
+            btnHome.className = 'w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-3 px-6 rounded-2xl transition';
+            btnHome.textContent = 'Zurück zur Stufenauswahl';
+            btnHome.addEventListener('click', () => {
+                el.gameScreen.classList.add('hidden');
+                el.startScreen.classList.remove('hidden');
+            });
+
+            box.appendChild(btnRec);
+            box.appendChild(btnHome);
+            el.interactionArea.appendChild(box);
+        }
+
+        function showLevelUp(nextLevelId) {
+            triggerConfetti();
+            const nextLvl = LEVELS[nextLevelId - 1];
+            el.levelupText.textContent = `Du hast die geforderten Runden fehlerfrei gemeistert! Ab jetzt wartet Stufe ${nextLvl.id} (${nextLvl.emoji} ${nextLvl.name}) auf dich!`;
+            el.levelupModal.classList.remove('hidden');
+            el.btnContinueLevelup.onclick = () => {
+                el.levelupModal.classList.add('hidden');
+                state.round += 1;
+                startGame(nextLevelId, true);
+            };
+        }
+
+        function openAdaptiveModal() {
+            const recLevel = Math.max(1, state.currentLevel - 1);
+            const recObj = LEVELS[recLevel - 1];
+            const curObj = LEVELS[state.currentLevel - 1];
+
+            el.adaptiveText.textContent = `Dieses Level ist ganz schön knifflig! Möchtest du zunächst auf einer leichteren Stufe trainieren? Deine bisherigen Punkte (${state.score} ⭐) bleiben erhalten – du entscheidest!`;
+            el.adaptiveButtons.innerHTML = '';
+
+            const btnStay = document.createElement('button');
+            btnStay.type = 'button';
+            btnStay.className = 'w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-xl transition';
+            btnStay.textContent = `${curObj.emoji} Auf Stufe ${curObj.id} bleiben`;
+            btnStay.onclick = () => {
+                state.consecutiveWrong = 0;
+                state.recentErrorsPerRound = [];
+                el.adaptiveModal.classList.add('hidden');
+            };
+
+            const btnRec = document.createElement('button');
+            btnRec.type = 'button';
+            btnRec.className = 'w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl transition';
+            btnRec.textContent = `${recObj.emoji} Auf Stufe ${recObj.id} wechseln (Empfehlung)`;
+            btnRec.onclick = () => startGame(recObj.id, true);
+
+            const btnAll = document.createElement('button');
+            btnAll.type = 'button';
+            btnAll.className = 'w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2.5 px-4 rounded-xl transition';
+            btnAll.textContent = 'Alle neun Stufen anzeigen';
+            btnAll.onclick = () => {
+                el.adaptiveModal.classList.add('hidden');
+                el.modalScore.textContent = state.score;
+                el.switchModal.classList.remove('hidden');
+            };
+
+            el.adaptiveButtons.appendChild(btnStay);
+            el.adaptiveButtons.appendChild(btnRec);
+            el.adaptiveButtons.appendChild(btnAll);
+            el.adaptiveModal.classList.remove('hidden');
+        }
+
+        /* =========================================================================
+           7. INITIALISIERUNG
+           ========================================================================= */
+        renderLevelButtons(el.levelGrid, (id) => startGame(id, true));
+        renderLevelButtons(el.switchLevelGrid, (id) => startGame(id, true));
+
+        el.btnStartDiagnostic.addEventListener('click', startDiagnostic);
+        el.btnNext.addEventListener('click', () => {
+            state.round += 1;
+            updateHUD();
+            startNewRound();
+        });
+        el.btnSwitchLevel.addEventListener('click', () => {
+            el.modalScore.textContent = state.score;
+            el.switchModal.classList.remove('hidden');
+        });
+        el.btnCloseSwitchModal.addEventListener('click', () => el.switchModal.classList.add('hidden'));
+        el.btnModalHome.addEventListener('click', () => {
+            el.switchModal.classList.add('hidden');
+            el.gameScreen.classList.add('hidden');
+            el.startScreen.classList.remove('hidden');
+        });
+    </script>
+</body>
+</html>
